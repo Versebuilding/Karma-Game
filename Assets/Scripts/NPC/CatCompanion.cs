@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -12,6 +13,7 @@ using UnityEngine.AI;
 ///   LeadTo(point)   — run ahead to a point and wait there, looking back at Sammy.
 ///   WaitAt(point)   — go to a point and stay until ResumeFollow().
 ///   ResumeFollow()  — return to normal following.
+///   HopTo(point)    — leap to a spot off the NavMesh (a crate, a roof) and wait there.
 ///   PlayAction(clip) — play a one-off: "LookBack", "Meow", "Paw" or "Jump".
 ///
 /// Animator contract: float "Speed" (world units / second), bool "Sitting".
@@ -20,7 +22,7 @@ using UnityEngine.AI;
 [RequireComponent(typeof(NavMeshAgent))]
 public class CatCompanion : MonoBehaviour
 {
-    public enum Mode { Follow, Lead, Wait }
+    public enum Mode { Follow, Lead, Wait, Perch }
 
     [Header("Target")]
     [Tooltip("Left empty = finds the PlayerController in the scene.")]
@@ -97,6 +99,12 @@ public class CatCompanion : MonoBehaviour
 
     void Update()
     {
+        if (player != null && CurrentMode == Mode.Perch)
+        {
+            if (!IsHopping) FacePlayer();
+            UpdateAnimation();
+            return;
+        }
         if (player == null || !agent.isOnNavMesh) return;
 
         TrackPlayerVelocity();
@@ -115,12 +123,14 @@ public class CatCompanion : MonoBehaviour
 
     public void LeadTo(Vector3 point)
     {
+        if (!agent.enabled) BackOnNavMesh(Mode.Lead);
         CurrentMode = Mode.Lead;
         GoTo(point, runSpeed);
     }
 
     public void WaitAt(Vector3 point)
     {
+        if (!agent.enabled) BackOnNavMesh(Mode.Wait);
         CurrentMode = Mode.Wait;
         GoTo(point, HurrySpeed);
     }
@@ -133,7 +143,68 @@ public class CatCompanion : MonoBehaviour
         agent.SetDestination(point);
     }
 
-    public void ResumeFollow() => CurrentMode = Mode.Follow;
+    /// <summary>Back to Sammy's side. From a perch, she jumps down first.</summary>
+    public void ResumeFollow()
+    {
+        if (agent.enabled)
+        {
+            CurrentMode = Mode.Follow;
+            return;
+        }
+        if (player != null && NavMesh.SamplePosition(SideSpot(side), out var hit, 20f, NavMesh.AllAreas))
+        {
+            StopAllCoroutines();
+            StartCoroutine(Hop(hit.position, Mode.Follow));
+        }
+        else BackOnNavMesh(Mode.Follow);
+    }
+
+    public bool IsHopping { get; private set; }
+
+    /// <summary>Leap to a point that may be off the NavMesh, then wait there facing Sammy.</summary>
+    public void HopTo(Vector3 point)
+    {
+        StopAllCoroutines();
+        StartCoroutine(Hop(point, Mode.Perch));
+    }
+
+    IEnumerator Hop(Vector3 to, Mode then)
+    {
+        CurrentMode = Mode.Perch;
+        IsHopping = true;
+        agent.enabled = false; // the NavMesh would pull her back to the ground
+        stillFor = 0f;
+        if (canSit) animator.SetBool(SittingHash, false);
+        PlayAction("Jump");
+
+        Vector3 from = transform.position;
+        float seconds = Mathf.Clamp(Vector3.Distance(from, to) / 14f, 0.55f, 1.6f);
+        float arc = Mathf.Max(0f, to.y - from.y) * 0.5f + 2f;
+        Vector3 ahead = new Vector3(to.x - from.x, 0f, to.z - from.z);
+        Quaternion facing = ahead.sqrMagnitude > 0.01f ? Quaternion.LookRotation(ahead) : transform.rotation;
+
+        for (float t = 0f; t < 1f; t += Time.deltaTime / seconds)
+        {
+            transform.position = Vector3.Lerp(from, to, t) + Vector3.up * (4f * arc * t * (1f - t));
+            transform.rotation = Quaternion.Slerp(transform.rotation, facing, 12f * Time.deltaTime);
+            yield return null;
+        }
+        transform.position = to;
+        IsHopping = false;
+        if (Juice.Instance != null) Juice.Instance.Dust(to);
+        if (then != Mode.Perch) BackOnNavMesh(then);
+    }
+
+    void BackOnNavMesh(Mode then)
+    {
+        StopAllCoroutines();
+        IsHopping = false;
+        // An agent can only be switched on when it is already standing on the NavMesh.
+        if (NavMesh.SamplePosition(transform.position, out var hit, 30f, NavMesh.AllAreas))
+            transform.position = hit.position;
+        agent.enabled = true;
+        CurrentMode = then;
+    }
 
     /// <summary>Play a one-off clip (LookBack, Meow, Paw, Jump), then carry on as before.</summary>
     public void PlayAction(string clip)
