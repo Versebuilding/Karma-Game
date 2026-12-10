@@ -22,18 +22,18 @@ public class HumMicInput : MonoBehaviour
     public static HumMicInput Instance { get; private set; }
 
     [Header("Amplitude")]
-    [SerializeField] private float micGain = 9f;
+    [SerializeField] private float micGain = 14f;
     [SerializeField] private float micNoiseFloor = 0.003f;
     [SerializeField] private float noiseFloorMargin = 1.6f;
     [SerializeField] private float noiseLearnRate = 1.0f;
     [SerializeField] private float softKnee = 0.6f;
     [SerializeField] private float ampAttackRate = 18f;
     [SerializeField] private float ampReleaseRate = 1.5f;
-    [SerializeField] private float voiceOnThreshold = 0.28f;
-    [SerializeField] private float voiceOffThreshold = 0.18f;
+    [SerializeField] private float voiceOnThreshold = 0.15f;
+    [SerializeField] private float voiceOffThreshold = 0.09f;
 
     [Header("Pitch")]
-    [SerializeField] private float stableHumConfidence = 0.30f;
+    [SerializeField] private float stableHumConfidence = 0.25f;
     [SerializeField] private float pitchSmoothingRate = 8f;
     [SerializeField] private float pitchZoneSnapHz = 35f;
     [SerializeField] private float pitchZoneSnapStrength = 0.20f;

@@ -13,7 +13,7 @@ public static class HumBands
     // HumDialBandSet_Default.asset.
     public static readonly float[] CenterHz     = { 165f, 230f, 320f, 420f };
     public static readonly float[] ToleranceHz  = {  30f,  30f,  35f,  45f };
-    public static readonly float[] MinAmplitude = { 0.08f, 0.10f, 0.12f, 0.20f };
+    public static readonly float[] MinAmplitude = { 0.05f, 0.06f, 0.08f, 0.12f };
 
     public static readonly Color[] BandColor =
     {

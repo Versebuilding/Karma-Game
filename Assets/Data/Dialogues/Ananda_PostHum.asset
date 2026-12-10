@@ -1,0 +1,160 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d9823f1389b9494fb873a7bbf134a97, type: 3}
+  m_Name: Ananda_PostHum
+  m_EditorClassIdentifier:
+  dialogueId: ananda_posthum
+  nodes:
+  - nodeId: an2_reflection
+    speakerName: Ananda
+    dialogueText: "Good. Remember that feeling — that calm. You'll need it.
+      This realm will test you in ways you don't expect. Not with monsters, but with
+      choices."
+    voiceClip: {fileID: 8300000, guid: e9585230ac9e545ec850dd1c09fd190a, type: 3}
+    nodeAnimation: {fileID: 0}
+    choices: []
+    nextNodeId: an2_quest2
+    isEnd: 0
+    conditions: []
+    onShowActions: []
+  - nodeId: an2_quest2
+    speakerName: Ananda
+    dialogueText: "Now, a task worthy of your new calm. The food that falls from
+      the sky — it does not fall on its own. Someone, or something, is behind
+      it, feeding this realm's craving. Follow the falling feast, Sammy. Find the
+      one responsible."
+    voiceClip: {fileID: 0}
+    nodeAnimation: {fileID: 0}
+    choices: []
+    nextNodeId: an2_depart
+    isEnd: 0
+    conditions: []
+    onShowActions:
+    - rid: 1001
+  - nodeId: an2_depart
+    speakerName: Sammy
+    dialogueText: (I should get moving. Whoever is behind the falling food is out
+      there somewhere...)
+    voiceClip: {fileID: 0}
+    nodeAnimation: {fileID: 0}
+    choices: []
+    nextNodeId: an2_wait
+    isEnd: 0
+    conditions: []
+    onShowActions: []
+  - nodeId: an2_wait
+    speakerName: Ananda
+    dialogueText: "Oh — before you leave. Here, take some blessed offerings.
+      You never know when you might encounter someone who'd be in need of some blessings."
+    voiceClip: {fileID: 0}
+    nodeAnimation: {fileID: 0}
+    choices: []
+    nextNodeId: an2_bread_give
+    isEnd: 0
+    conditions: []
+    onShowActions: []
+  - nodeId: an2_bread_give
+    speakerName: Ananda
+    dialogueText: "Here — take this bread. I baked it this morning. It's warm,
+      and it will fill your belly."
+    voiceClip: {fileID: 8300000, guid: 542284db36c414170bad9e06241b2645, type: 3}
+    nodeAnimation: {fileID: 0}
+    choices: []
+    nextNodeId: an2_bread_explain
+    isEnd: 0
+    conditions:
+    - rid: 1002
+    onShowActions:
+    - rid: 1003
+    - rid: 1004
+  - nodeId: an2_bread_explain
+    speakerName: Ananda
+    dialogueText: "But Sammy — pay attention as you walk. You may find that
+      you aren't the hungriest person on this path. When that moment comes, listen
+      to what your heart tells you."
+    voiceClip: {fileID: 8300000, guid: fbbca22cb8e414936b7bee3f46875d18, type: 3}
+    nodeAnimation: {fileID: 0}
+    choices: []
+    nextNodeId: an2_thought1
+    isEnd: 0
+    conditions: []
+    onShowActions: []
+  - nodeId: an2_thought1
+    speakerName: Sammy
+    dialogueText: "(The bread is warm in my hands. It smells like home — like
+      something I'd almost forgotten.)"
+    voiceClip: {fileID: 0}
+    nodeAnimation: {fileID: 0}
+    choices: []
+    nextNodeId: an2_thought2
+    isEnd: 0
+    conditions: []
+    onShowActions: []
+  - nodeId: an2_thought2
+    speakerName: Sammy
+    dialogueText: (Ananda said to pay attention. To notice when someone needs this
+      more than I do. I wonder what he means...)
+    voiceClip: {fileID: 0}
+    nodeAnimation: {fileID: 0}
+    choices: []
+    nextNodeId: an2_quest_hunger
+    isEnd: 0
+    conditions: []
+    onShowActions: []
+  - nodeId: an2_quest_hunger
+    speakerName: Ananda
+    dialogueText: "Now go. Walk the path ahead and observe — not just the world
+      around you, but the world within you. We will meet again."
+    voiceClip: {fileID: 8300000, guid: 4c990061035b64206ba74112e8f96380, type: 3}
+    nodeAnimation: {fileID: 0}
+    choices: []
+    nextNodeId: an2_final
+    isEnd: 0
+    conditions: []
+    onShowActions:
+    - rid: 1005
+  - nodeId: an2_final
+    speakerName: Ananda
+    dialogueText: "May your steps be mindful, Sammy. And remember — the humming.
+      It will bring you back to yourself when you need it most."
+    voiceClip: {fileID: 8300000, guid: 40bdb181a893747ef95af40c89080be8, type: 3}
+    nodeAnimation: {fileID: 0}
+    choices: []
+    nextNodeId:
+    isEnd: 1
+    conditions: []
+    onShowActions: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 1001
+      type: {class: StartQuestAction, ns: , asm: Assembly-CSharp}
+      data:
+        questId: Q4_food_source
+    - rid: 1002
+      type: {class: FlagCondition, ns: , asm: Assembly-CSharp}
+      data:
+        flagName: ananda_test_started
+        expectedValue: 0
+    - rid: 1003
+      type: {class: GiveItemAction, ns: , asm: Assembly-CSharp}
+      data:
+        item: {fileID: 11400000, guid: beb962878f6e34164937a10a2b370427, type: 2}
+    - rid: 1004
+      type: {class: SetFlagAction, ns: , asm: Assembly-CSharp}
+      data:
+        flagName: ananda_test_started
+        value: 1
+    - rid: 1005
+      type: {class: StartQuestAction, ns: , asm: Assembly-CSharp}
+      data:
+        questId: Q3_hunger_test
