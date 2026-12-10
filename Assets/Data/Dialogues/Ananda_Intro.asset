@@ -225,7 +225,7 @@ MonoBehaviour:
     voiceClip: {fileID: 8300000, guid: aa9c99b77ee1e43c98a230e4a0fe07de, type: 3}
     nodeAnimation: {fileID: 0}
     choices: []
-    nextNodeId: an_mechanic3
+    nextNodeId: an_tonglen1
     isEnd: 0
     conditions: []
     onShowActions: []
@@ -237,7 +237,7 @@ MonoBehaviour:
     voiceClip: {fileID: 8300000, guid: 9a5519274cba944ce8d0bbefd2be0d0f, type: 3}
     nodeAnimation: {fileID: 0}
     choices: []
-    nextNodeId: an_mechanic3
+    nextNodeId: an_tonglen1
     isEnd: 0
     conditions: []
     onShowActions: []
@@ -248,7 +248,33 @@ MonoBehaviour:
     voiceClip: {fileID: 8300000, guid: a4cf10791da6c42ee86dc9dfae8ff113, type: 3}
     nodeAnimation: {fileID: 0}
     choices: []
-    nextNodeId: an_mechanic3
+    nextNodeId: an_tonglen1
+    isEnd: 0
+    conditions: []
+    onShowActions: []
+  - nodeId: an_tonglen1
+    speakerName: Ananda
+    dialogueText: "There is a practice at the heart of this realm's medicine. We
+      call it tonglen — breathing in another's suffering, and breathing out
+      relief, warmth, blessing. Do not fear the pain you take in. The heart transforms
+      it, the way a flame transforms wood into light."
+    voiceClip: {fileID: 0}
+    nodeAnimation: {fileID: 0}
+    choices: []
+    nextNodeId: an_tonglen2
+    isEnd: 0
+    conditions: []
+    onShowActions: []
+  - nodeId: an_tonglen2
+    speakerName: Ananda
+    dialogueText: "You have seen it already, haven't you — food falling from
+      the sky like rain? That is craving made visible. This realm's hunger has grown
+      so loud that the heavens themselves spill over. Tonglen is how we quiet it:
+      one breath in, one blessing out."
+    voiceClip: {fileID: 0}
+    nodeAnimation: {fileID: 0}
+    choices: []
+    nextNodeId: an_choice3
     isEnd: 0
     conditions: []
     onShowActions: []
@@ -270,21 +296,22 @@ MonoBehaviour:
     voiceClip: {fileID: 8300000, guid: 182e4974d24d445438d8b982a71d75be, type: 3}
     nodeAnimation: {fileID: 0}
     choices: []
-    nextNodeId: an_reflection
+    nextNodeId: an_go_statue
     isEnd: 0
     conditions: []
     onShowActions:
     - rid: 1808434539632263323
-  - nodeId: an_reflection
+    - rid: 1808434539632263330
+  - nodeId: an_go_statue
     speakerName: Ananda
-    dialogueText: "Good. Remember that feeling \u2014 that calm. You'll need it.
-      This realm will test you in ways you don't expect. Not with monsters, but with
-      choices."
-    voiceClip: {fileID: 8300000, guid: e9585230ac9e545ec850dd1c09fd190a, type: 3}
+    dialogueText: "Go now \u2014 stand before the singing statue beside my temple
+      and hum with it. Wake each of its lights, low to high. I will be here when
+      the last light answers you."
+    voiceClip: {fileID: 0}
     nodeAnimation: {fileID: 0}
     choices: []
-    nextNodeId: an_choice3
-    isEnd: 0
+    nextNodeId:
+    isEnd: 1
     conditions: []
     onShowActions: []
   - nodeId: an_choice3
@@ -371,82 +398,12 @@ MonoBehaviour:
     voiceClip: {fileID: 8300000, guid: fcc04ec539245458396337b2efc5012a, type: 3}
     nodeAnimation: {fileID: 0}
     choices: []
-    nextNodeId: an_bread_give
+    nextNodeId: an_mechanic3
     isEnd: 0
     conditions: []
     onShowActions:
     - rid: 1808434539632263325
     - rid: 1808434539632263326
-  - nodeId: an_bread_give
-    speakerName: Ananda
-    dialogueText: "Here \u2014 take this bread. I baked it this morning. It's warm,
-      and it will fill your belly."
-    voiceClip: {fileID: 8300000, guid: 542284db36c414170bad9e06241b2645, type: 3}
-    nodeAnimation: {fileID: 0}
-    choices: []
-    nextNodeId: an_bread_explain
-    isEnd: 0
-    conditions: []
-    onShowActions:
-    - rid: 1808434539632263327
-    - rid: 1808434539632263328
-  - nodeId: an_bread_explain
-    speakerName: Ananda
-    dialogueText: "But Sammy \u2014 pay attention as you walk. You may find that
-      you aren't the hungriest person on this path. When that moment comes, listen
-      to what your heart tells you."
-    voiceClip: {fileID: 8300000, guid: fbbca22cb8e414936b7bee3f46875d18, type: 3}
-    nodeAnimation: {fileID: 0}
-    choices: []
-    nextNodeId: an_player_thought1
-    isEnd: 0
-    conditions: []
-    onShowActions: []
-  - nodeId: an_player_thought1
-    speakerName: Sammy
-    dialogueText: "(The bread is warm in my hands. It smells like home \u2014 like
-      something I'd almost forgotten.)"
-    voiceClip: {fileID: 0}
-    nodeAnimation: {fileID: 0}
-    choices: []
-    nextNodeId: an_player_thought2
-    isEnd: 0
-    conditions: []
-    onShowActions: []
-  - nodeId: an_player_thought2
-    speakerName: Sammy
-    dialogueText: (Ananda said to pay attention. To notice when someone needs this
-      more than I do. I wonder what he means...)
-    voiceClip: {fileID: 0}
-    nodeAnimation: {fileID: 0}
-    choices: []
-    nextNodeId: an_quest_hunger
-    isEnd: 0
-    conditions: []
-    onShowActions: []
-  - nodeId: an_quest_hunger
-    speakerName: Ananda
-    dialogueText: "Now go. Walk the path ahead and observe \u2014 not just the world
-      around you, but the world within you. We will meet again."
-    voiceClip: {fileID: 8300000, guid: 4c990061035b64206ba74112e8f96380, type: 3}
-    nodeAnimation: {fileID: 0}
-    choices: []
-    nextNodeId: an_final
-    isEnd: 0
-    conditions: []
-    onShowActions:
-    - rid: 1808434539632263329
-  - nodeId: an_final
-    speakerName: Ananda
-    dialogueText: "May your steps be mindful, Sammy. And remember \u2014 the humming.
-      It will bring you back to yourself when you need it most."
-    voiceClip: {fileID: 8300000, guid: 40bdb181a893747ef95af40c89080be8, type: 3}
-    nodeAnimation: {fileID: 0}
-    choices: []
-    nextNodeId: 
-    isEnd: 1
-    conditions: []
-    onShowActions: []
   references:
     version: 2
     RefIds:
@@ -490,16 +447,8 @@ MonoBehaviour:
       type: {class: StartQuestAction, ns: , asm: Assembly-CSharp}
       data:
         questId: Q2_observe_self
-    - rid: 1808434539632263327
-      type: {class: GiveItemAction, ns: , asm: Assembly-CSharp}
-      data:
-        item: {fileID: 11400000, guid: beb962878f6e34164937a10a2b370427, type: 2}
-    - rid: 1808434539632263328
+    - rid: 1808434539632263330
       type: {class: SetFlagAction, ns: , asm: Assembly-CSharp}
       data:
-        flagName: ananda_test_started
+        flagName: hum_tutorial_pending
         value: 1
-    - rid: 1808434539632263329
-      type: {class: StartQuestAction, ns: , asm: Assembly-CSharp}
-      data:
-        questId: Q3_hunger_test

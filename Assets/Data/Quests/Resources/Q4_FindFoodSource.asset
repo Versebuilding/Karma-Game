@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a954c250188a9d44cbca4d9891c08013, type: 3}
+  m_Name: Q4_FindFoodSource
+  m_EditorClassIdentifier:
+  questId: Q4_food_source
+  displayName: The Falling Feast
+  description: Food rains from the sky, feeding the craving of this realm. Ananda
+    asked you to find whoever - or whatever - is responsible.
+  questType: 0
+  objectives:
+  - objectiveId: find_source
+    description: Find the one responsible for the falling food
+    type: 6
+    targetId: food_source
+    requiredCount: 1
+    isOptional: 0
+    visibility: 2
+    canFail: 0
+    retryAllowed: 0
+    fallbackDialogueId:
+  rewards:
+    karmaAmount: 25
+    coinAmount: 0
+    items: []
+    flagsToSet:
+    - found_food_source
+    questsToUnlock: []
+  prerequisites:
+  - Q1_find_ananda
+  autoStart: 0
+  isRepeatable: 0
+  tags:
+  - chapter_1
+  - main_story

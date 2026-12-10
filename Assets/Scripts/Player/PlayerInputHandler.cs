@@ -70,6 +70,15 @@ public class PlayerInputHandler : MonoBehaviour
     void OnDisable()
     {
         inputActions?.Disable();
+
+        // Update() stops running while disabled, so whatever was held or
+        // pressed would stay "pressed" the whole time. Without this, the E
+        // press that opened the hum statue opens it again when it closes.
+        MoveInput = LookInput = Vector2.zero;
+        SprintHeld = InteractHeld = false;
+        JumpPressed = CrouchPressed = InteractPressed = AttackPressed = false;
+        jumpPressedThisFrame = crouchPressedThisFrame = false;
+        interactPressedThisFrame = attackPressedThisFrame = false;
     }
 
     void Update()
