@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// A1 "Follow the Cat": the cat leaps to each perch in turn and waits for Sammy to catch
-/// up, looking back and meowing if he dawdles. Reaching the last perch completes the zone.
+/// up, looking back and meowing if it takes a while. Reaching the last perch completes the zone.
 /// </summary>
 [RequireComponent(typeof(ChallengeZone))]
 public class CatPerchRoute : MonoBehaviour

@@ -6,37 +6,26 @@ using UnityEngine;
 using UnityEngine.AI;
 
 /// <summary>
-/// Karma > Build Path A Playground   (safe to re-run; replaces only its own scene)
+/// Karma > Build Path A Playground      A1 "Follow the Cat", then a pit to test the soft respawn
+/// Karma > Build Shadow Dash Playground A2 "Shadow Dash", a market street
 ///
-/// A test scene made of plain blocks: A1 "Follow the Cat", then a pit to test the soft
-/// respawn. Sizes come from Sammy's real jump: about 3.6 units up for a single jump and
-/// 6 for a double, crossing gaps of about 4.
+/// Test scenes made of plain blocks. Safe to re-run; each replaces only its own scene.
+/// Sizes come from Sammy's real jump: about 3.6 units up for a single jump and 6 for a
+/// double, crossing gaps of about 4.
 /// </summary>
 public static class PathAPlaygroundBuilder
 {
     const string ScenePath = "Assets/Scenes/PathA_Playground.unity";
+    const string ShadowDashPath = "Assets/Scenes/PathA_ShadowDash.unity";
     const string DataFolder = "Assets/Scenes/PathA_Playground";
+    const string PlayerPath = "Assets/Prefab/Player.prefab";
+    const string CatPath = "Assets/Prefab/CatCompanion.prefab";
     const string Fx = "Assets/Art/PathA/";
 
     [MenuItem("Karma/Build Path A Playground")]
     public static void Build()
     {
-        if (Application.isPlaying)
-        {
-            EditorUtility.DisplayDialog("Path A Playground", "Press Stop first, then run this again.", "OK");
-            return;
-        }
-        var playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefab/Player.prefab");
-        var catPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefab/CatCompanion.prefab");
-        if (playerPrefab == null || catPrefab == null)
-        {
-            EditorUtility.DisplayDialog("Path A Playground", "Player.prefab or CatCompanion.prefab is missing.", "OK");
-            return;
-        }
-        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-
-        Directory.CreateDirectory(DataFolder);
-        AssetDatabase.Refresh();
+        if (!Ready()) return;
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
         var grass = Colour("Ground", new Color(0.55f, 0.68f, 0.5f));
@@ -76,20 +65,9 @@ public static class PathAPlaygroundBuilder
         };
 
         // The world is baked before the gate exists, so the doorway stays walkable.
-        var surface = world.gameObject.AddComponent<NavMeshSurface>();
-        surface.collectObjects = CollectObjects.All;
-        surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
-        surface.BuildNavMesh();
-        string navPath = DataFolder + "/NavMesh.asset";
-        AssetDatabase.DeleteAsset(navPath);
-        AssetDatabase.CreateAsset(surface.navMeshData, navPath);
+        BakeNavMesh(world, "NavMesh");
 
-        var gateBlock = Block("Gate", a1, new Vector3(0, 6, 72), new Vector3(10, 12, 1), gold);
-        GameObjectUtility.SetStaticEditorFlags(gateBlock, 0); // it moves
-        var gate = gateBlock.AddComponent<ChallengeGate>();
-        gate.openOffset = new Vector3(0, -12.2f, 0);
-        var closed = gateBlock.AddComponent<NavMeshObstacle>(); // keeps the cat on this side until it opens
-        closed.carving = true;
+        var gate = Gate(a1, new Vector3(0, 6, 72), gold);
 
         var zone = Trigger<ChallengeZone>("Start_FollowTheCat", logic, new Vector3(0, 5, 2), new Vector3(36, 12, 4));
         zone.exitGate = gate;
@@ -112,9 +90,143 @@ public static class PathAPlaygroundBuilder
         link.endPoint = new Vector3(0, 0, 91.5f);
         link.width = 24;
 
+        AddCast(new Vector3(0, 3.5f, -8));
+
+        Finish(scene, ScenePath, "Ready. Press Play and follow the cat.");
+    }
+
+    [MenuItem("Karma/Build Shadow Dash Playground")]
+    public static void BuildShadowDash()
+    {
+        if (!Ready()) return;
+        var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+        var ground = Colour("Street", new Color(0.82f, 0.7f, 0.56f));
+        var wood = Colour("Perch", new Color(0.8f, 0.58f, 0.4f));
+        var stone = Colour("Wall", new Color(0.62f, 0.6f, 0.7f));
+        var gold = Colour("Gate", new Color(0.93f, 0.72f, 0.32f));
+        var red = Colour("AwningRed", new Color(0.82f, 0.33f, 0.3f));
+        var cream = Colour("AwningCream", new Color(0.97f, 0.91f, 0.8f));
+
+        // ── World: a street 28 wide, from z -20 to 134 ──
+        var world = new GameObject("World").transform;
+        Block("Ground", world, new Vector3(0, -2, 57), new Vector3(28, 4, 154), ground);
+        InnerWall("Wall_Left", world, new Vector3(-14, 0, 57), 154, Vector3.left, stone);
+        InnerWall("Wall_Right", world, new Vector3(14, 0, 57), 154, Vector3.right, stone);
+        InnerWall("Wall_Back", world, new Vector3(0, 0, -20), 28, Vector3.back, stone);
+        InnerWall("Wall_End", world, new Vector3(0, 0, 134), 28, Vector3.forward, stone);
+        Block("GateWall_Left", world, new Vector3(-9.5f, 6, 114), new Vector3(9, 12, 2), stone);
+        Block("GateWall_Right", world, new Vector3(9.5f, 6, 114), new Vector3(9, 12, 2), stone);
+
+        // ── A2 Shadow Dash ──
+        var a2 = new GameObject("Pocket_A2_ShadowDash").transform;
+        var geometry = Group("Geometry", a2);
+        var logic = Group("Logic", a2);
+
+        // Shelters zigzag up the street, so every dash also crosses it.
+        var stops = new[] { new Vector3(-7, 0, 28), new Vector3(7, 0, 50), new Vector3(-7, 0, 72), new Vector3(7, 0, 92) };
+        var shelters = new Checkpoint[stops.Length];
+        var catSpots = new Transform[stops.Length + 1];
+        for (int i = 0; i < stops.Length; i++)
+        {
+            Awning($"Awning{i + 1}", geometry, stops[i], red, cream, wood);
+            shelters[i] = Trigger<Checkpoint>($"Shelter{i + 1}", logic, stops[i], new Vector3(7, 12, 7));
+            catSpots[i] = Group($"CatSpot{i + 1}", logic);
+            catSpots[i].position = stops[i] + new Vector3(-Mathf.Sign(stops[i].x) * 1.5f, 0, 2.5f);
+        }
+        catSpots[stops.Length] = Group("CatSpot_End", logic);
+        catSpots[stops.Length].position = new Vector3(2, 0, 109);
+
+        // Low crates to run around or jump over.
+        Block("Crate1", geometry, new Vector3(8, 1.1f, 30), new Vector3(4, 2.2f, 4), wood);
+        Block("Crate2", geometry, new Vector3(-2, 1.1f, 40), new Vector3(4, 2.2f, 4), wood);
+        Block("Crate3", geometry, new Vector3(-8, 1.1f, 53), new Vector3(4, 2.2f, 4), wood);
+        Block("Crate4", geometry, new Vector3(2, 1.1f, 61), new Vector3(4, 2.2f, 4), wood);
+        Block("Crate5", geometry, new Vector3(0, 1.1f, 83), new Vector3(6, 2.2f, 3), wood);
+
+        BakeNavMesh(world, "NavMesh_ShadowDash"); // before the gate exists, so the doorway stays walkable
+        var gate = Gate(a2, new Vector3(0, 6, 114), gold);
+
+        Trigger<Checkpoint>("Checkpoint_A2", logic, new Vector3(0, 0, 0), new Vector3(28, 12, 4));
+        var zone = Trigger<ChallengeZone>("Start_ShadowDash", logic, new Vector3(0, 5, 6), new Vector3(28, 12, 4));
+        zone.exitGate = gate;
+
+        var dash = Group("ShadowDash", logic).gameObject.AddComponent<ShadowDash>();
+        dash.transform.position = new Vector3(0, 0, 57);
+        dash.streetSize = new Vector2(24, 94); // z 10 → 104
+        dash.zone = zone;
+        dash.shelters = shelters;
+        dash.catSpots = catSpots;
+        dash.shadowMaterial = Effect("FoodShadow", "falling_food_shadow_decal.png");
+        dash.splatMaterial = Effect("FoodSplat", "food_splat_decal.png");
+        dash.splatMaterial.renderQueue--; // a shadow is always drawn over old splats
+        dash.splatSound = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/PathA/food_splat.wav");
+        var food = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Prefab/Environment/Food" });
+        dash.foodPrefabs = System.Array.ConvertAll(food, g => AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(g)));
+
+        // Higher and tilted down to show the shadows, but lower than the awnings so they never hide Sammy.
+        var cam = Trigger<CameraZone>("Camera_A2", logic, new Vector3(0, 12, 58), new Vector3(28, 30, 108));
+        cam.cameraOffset = new Vector3(0, 6.5f, -12);
+        cam.tilt = 12f;
+
+        AddCast(new Vector3(0, 3.5f, -8));
+        Finish(scene, ShadowDashPath, "Ready. Press Play, run up the street and watch for shadows.");
+    }
+
+    // ── Steps shared by the scenes ──────────────────────────────
+
+    static bool Ready()
+    {
+        if (Application.isPlaying)
+        {
+            EditorUtility.DisplayDialog("Path A Playground", "Press Stop first, then run this again.", "OK");
+            return false;
+        }
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPath) == null || AssetDatabase.LoadAssetAtPath<GameObject>(CatPath) == null)
+        {
+            EditorUtility.DisplayDialog("Path A Playground", "Player.prefab or CatCompanion.prefab is missing.", "OK");
+            return false;
+        }
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return false;
+        Directory.CreateDirectory(DataFolder);
+        AssetDatabase.Refresh();
+        return true;
+    }
+
+    static void Finish(UnityEngine.SceneManagement.Scene scene, string path, string message)
+    {
+        AssetDatabase.SaveAssets();
+        EditorSceneManager.SaveScene(scene, path);
+        Debug.Log($"[Playground] Built and saved {path}. Press Play.");
+        EditorUtility.DisplayDialog("Path A Playground", message + "\n\nYour Chapter 1 scene was not changed.", "OK");
+    }
+
+    static void BakeNavMesh(Transform world, string assetName)
+    {
+        var surface = world.gameObject.AddComponent<NavMeshSurface>();
+        surface.collectObjects = CollectObjects.All;
+        surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
+        surface.BuildNavMesh();
+        string path = $"{DataFolder}/{assetName}.asset";
+        AssetDatabase.DeleteAsset(path);
+        AssetDatabase.CreateAsset(surface.navMeshData, path);
+    }
+
+    static ChallengeGate Gate(Transform parent, Vector3 centre, Material material)
+    {
+        var block = Block("Gate", parent, centre, new Vector3(10, 12, 1), material);
+        GameObjectUtility.SetStaticEditorFlags(block, 0); // it moves
+        var gate = block.AddComponent<ChallengeGate>();
+        gate.openOffset = new Vector3(0, -12.2f, 0);
+        block.AddComponent<NavMeshObstacle>().carving = true; // keeps the cat on this side until it opens
+        return gate;
+    }
+
+    static void AddCast(Vector3 sammyAt)
+    {
         // ── Sammy, camera, cat ──
-        var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
-        player.transform.SetPositionAndRotation(new Vector3(0, 3.5f, -8), Quaternion.identity);
+        var player = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPath));
+        player.transform.SetPositionAndRotation(sammyAt, Quaternion.identity);
         CopyFromChapter1(player);
 
         var rig = new GameObject("CameraRig").AddComponent<ThirdPersonCamera>();
@@ -130,8 +242,8 @@ public static class PathAPlaygroundBuilder
         camera.backgroundColor = new Color(0.96f, 0.78f, 0.72f);
         player.GetComponent<PlayerController>().cameraTransform = camera.transform;
 
-        var cat = (GameObject)PrefabUtility.InstantiatePrefab(catPrefab);
-        cat.transform.position = new Vector3(-3.5f, 0, -6);
+        var cat = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(CatPath));
+        cat.transform.position = new Vector3(sammyAt.x - 3.5f, 0, sammyAt.z + 2);
 
         // ── Light and effects ──
         var sun = new GameObject("Sun").AddComponent<Light>();
@@ -148,11 +260,6 @@ public static class PathAPlaygroundBuilder
         juice.petalMaterial = Effect("Petals", "lotus_petal_sprite_sheet.png");
         juice.stepSound = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/piece_unlock.mp3");
         juice.successSound = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/level_win.mp3");
-
-        AssetDatabase.SaveAssets();
-        EditorSceneManager.SaveScene(scene, ScenePath);
-        Debug.Log($"[Playground] Built and saved {ScenePath}. Press Play.");
-        EditorUtility.DisplayDialog("Path A Playground", "Ready. Press Play and follow the cat.\n\nYour Chapter 1 scene was not changed.", "OK");
     }
 
     // ── Helpers ─────────────────────────────────────────────────
@@ -174,6 +281,35 @@ public static class PathAPlaygroundBuilder
         go.GetComponent<Renderer>().sharedMaterial = material;
         GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
         return go;
+    }
+
+    /// <summary>A wall seen only from inside the street, so it never blocks the camera. "outward" points away from the street.</summary>
+    static void InnerWall(string name, Transform parent, Vector3 foot, float length, Vector3 outward, Material material)
+    {
+        var face = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        Object.DestroyImmediate(face.GetComponent<Collider>());
+        face.name = name;
+        face.transform.SetParent(parent);
+        face.transform.SetPositionAndRotation(foot + Vector3.up * 6, Quaternion.LookRotation(outward));
+        face.transform.localScale = new Vector3(length, 12, 1);
+        face.GetComponent<Renderer>().sharedMaterial = material;
+
+        var solid = new GameObject(name + "_Solid").AddComponent<BoxCollider>(); // taller, so a high jump cannot leave
+        solid.transform.SetParent(parent);
+        solid.transform.SetPositionAndRotation(foot + outward * 0.5f + Vector3.up * 20, Quaternion.LookRotation(outward));
+        solid.size = new Vector3(length, 40, 1);
+    }
+
+    /// <summary>A market stall: striped roof against the nearer wall, two posts, a counter. Food lands on the roof.</summary>
+    static void Awning(string name, Transform parent, Vector3 at, Material stripeA, Material stripeB, Material wood)
+    {
+        var stall = Group(name, parent);
+        float wall = Mathf.Sign(at.x); // -1 left, +1 right
+        for (int i = 0; i < 4; i++)
+            Block("Roof" + i, stall, new Vector3(wall * 8.5f, 11.3f, at.z - 3 + i * 2), new Vector3(11, 0.6f, 2), i % 2 == 0 ? stripeA : stripeB);
+        foreach (float z in new[] { -3.7f, 3.7f })
+            Block("Post", stall, new Vector3(wall * 3.3f, 5.5f, at.z + z), new Vector3(0.5f, 11, 0.5f), wood);
+        Block("Counter", stall, new Vector3(wall * 12.75f, 1.5f, at.z), new Vector3(2.5f, 3, 6), wood);
     }
 
     /// <summary>A solid block whose top is at top.y. Returns where the cat sits: the far edge, so Sammy has room to land.</summary>
