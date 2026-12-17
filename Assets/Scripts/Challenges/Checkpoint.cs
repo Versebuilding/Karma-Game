@@ -19,6 +19,9 @@ public class Checkpoint : MonoBehaviour
         Debug.Log($"[Challenge] Checkpoint: {name}");
     }
 
+    /// <summary>Make this the place Sammy returns to, without walking through it.</summary>
+    public void MakeCurrent() => Current = this;
+
     void OnDestroy()
     {
         if (Current == this) Current = null;

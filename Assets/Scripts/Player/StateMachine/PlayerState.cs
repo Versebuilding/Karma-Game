@@ -19,11 +19,26 @@ public abstract class PlayerState
     public virtual void Exit() { }
 
     /// <summary>
-    /// Compute camera-relative movement direction from 2D input.
+    /// Movement direction from 2D input. The camera turns to stay behind Sammy, so
+    /// "walk to the camera's left" kept moving and spun him in a tight circle. Instead,
+    /// left/right steer him at an eased rate (turnSpeed); up/down move him along his
+    /// facing. Holding down still turns him round to face the camera, as before.
+    /// The returned length can be below 1: steering on the spot walks at half speed.
     /// </summary>
     protected Vector3 GetCameraRelativeDirection(Vector2 input)
     {
+        if (input.sqrMagnitude < 0.001f || input.y < -0.3f) player.turnRate = 0f;
         if (input.sqrMagnitude < 0.001f) return Vector3.zero;
+
+        if (input.y >= -0.3f)
+        {
+            float want = input.x * player.turnSpeed;
+            float change = player.turnSpeed / Mathf.Max(0.01f, player.turnEase) * Time.deltaTime;
+            player.turnRate = Mathf.MoveTowards(player.turnRate, want, change);
+            player.transform.Rotate(0f, player.turnRate * Time.deltaTime, 0f);
+            float forward = Mathf.Clamp01(Mathf.Max(input.y, Mathf.Abs(input.x) * 0.5f));
+            return player.transform.forward * forward; // RotateToward has nothing left to do
+        }
 
         Vector3 camForward = player.cameraTransform.forward;
         Vector3 camRight = player.cameraTransform.right;

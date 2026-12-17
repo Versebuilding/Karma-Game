@@ -147,9 +147,10 @@ public static class PathAPlaygroundBuilder
         BakeNavMesh(world, "NavMesh_ShadowDash"); // before the gate exists, so the doorway stays walkable
         var gate = Gate(a2, new Vector3(0, 6, 114), gold);
 
-        Trigger<Checkpoint>("Checkpoint_A2", logic, new Vector3(0, 0, 0), new Vector3(28, 12, 4));
+        var start = Trigger<Checkpoint>("Checkpoint_A2", logic, new Vector3(0, 0, 0), new Vector3(28, 12, 4));
         var zone = Trigger<ChallengeZone>("Start_ShadowDash", logic, new Vector3(0, 5, 6), new Vector3(28, 12, 4));
         zone.exitGate = gate;
+        zone.startPoint = start;
 
         var dash = Group("ShadowDash", logic).gameObject.AddComponent<ShadowDash>();
         dash.transform.position = new Vector3(0, 0, 57);

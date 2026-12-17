@@ -19,6 +19,10 @@ public class PlayerController : MonoBehaviour
     public float pushPullSpeed = 3f;
     public float climbSpeed = 4f;
     public float rotationSpeed = 12f;
+    [Tooltip("How fast the left/right arrows (or stick) steer Sammy, in degrees per second.")]
+    public float turnSpeed = 150f;
+    [Tooltip("Seconds for a turn to reach full speed, and to stop. Higher = softer.")]
+    public float turnEase = 0.15f;
 
     // ─── Jump & Gravity ───────────────────────────────────────
     [Header("Jump & Gravity")]
@@ -98,6 +102,7 @@ public class PlayerController : MonoBehaviour
     [HideInInspector] public float jumpBufferCounter;
     [HideInInspector] public float stumbleCooldownTimer;
     [HideInInspector] public float stumbleTimer;
+    [HideInInspector] public float turnRate; // current steering speed, degrees per second
 
     // ─── Events for UI team ───────────────────────────────────
     public event Action<string> OnStateChanged;

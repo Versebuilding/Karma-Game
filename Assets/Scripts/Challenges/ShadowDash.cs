@@ -3,8 +3,9 @@ using UnityEngine;
 
 /// <summary>
 /// A2 "Shadow Dash": food falls on a street in waves. Each piece shows a growing shadow
-/// where it will land. Anything with a roof over it is safe. Being hit makes Sammy
-/// stumble; too many hits sends him back to the last shelter. Reaching the far end wins.
+/// where it will land. Anything with a roof over it is safe. Each hit makes Sammy stumble
+/// and costs energy (the bar at the top); at zero the game starts again from the beginning.
+/// Reaching the far end wins.
 ///
 /// Put this on an object at the centre of the street, on the ground, blue arrow pointing
 /// along it. The zone's trigger goes at the start of the street.
@@ -38,10 +39,11 @@ public class ShadowDash : MonoBehaviour
     [Tooltip("Share of the food aimed at where Sammy is heading, so standing still is never safe.")]
     [Range(0f, 1f)] public float aimed = 0.2f;
 
-    [Header("Hits")]
+    [Header("Energy")]
     [Tooltip("Sammy is hit when the middle of his feet is this close to the landing point. Matches the dark part of the shadow.")]
     public float hitRadius = 2.6f;
-    public int hitsAllowed = 3;
+    [Tooltip("Hits Sammy can take. The last one restarts the game from the beginning.")]
+    public int energy = 5;
 
     const int PoolSize = 36;          // also the most that can be on screen at once
     const float FallHeight = 34f;
@@ -78,7 +80,7 @@ public class ShadowDash : MonoBehaviour
         audioSource.playOnAwake = false;
         for (int i = 0; i < PoolSize; i++) pieces.Add(Build(i));
         zone.OnStarted.AddListener(Begin);
-        zone.OnFailed.AddListener(Restart);
+        zone.OnRestarted.AddListener(Restart);
     }
 
     void Begin()
@@ -86,6 +88,8 @@ public class ShadowDash : MonoBehaviour
         cat = FindFirstObjectByType<CatCompanion>();
         lastCheckpoint = Checkpoint.Current;
         waveTime = calmSeconds;
+        hits = 0;
+        ChallengeMeter.Show("Energy", 1f);
         SendCat(0);
     }
 
@@ -96,6 +100,8 @@ public class ShadowDash : MonoBehaviour
         heavy = false;
         waveTime = calmSeconds;
         safeUntil = Time.time + 1.5f;
+        ChallengeMeter.Set(1f);
+        if (cat != null) cat.ResumeFollow(); // back to Sammy at the start
     }
 
     void Update()
@@ -113,10 +119,9 @@ public class ShadowDash : MonoBehaviour
 
     void CheckProgress()
     {
-        if (Checkpoint.Current != lastCheckpoint) // reached another shelter: catch your breath
+        if (Checkpoint.Current != lastCheckpoint) // reached another shelter
         {
             lastCheckpoint = Checkpoint.Current;
-            hits = 0;
             int reached = System.Array.IndexOf(shelters, lastCheckpoint);
             if (reached >= nextSpot)
             {
@@ -127,6 +132,7 @@ public class ShadowDash : MonoBehaviour
 
         if (transform.InverseTransformPoint(Player.transform.position).z < streetSize.y * 0.5f) return;
         zone.Complete();
+        ChallengeMeter.Hide();
         if (cat != null) cat.ResumeFollow();
     }
 
@@ -257,13 +263,14 @@ public class ShadowDash : MonoBehaviour
     void Bonk()
     {
         hits++;
-        Debug.Log($"[Challenge] Shadow Dash: hit {hits} of {hitsAllowed}.");
+        Debug.Log($"[Challenge] Shadow Dash: hit {hits}, energy {Mathf.Max(0, energy - hits)} of {energy}.");
+        ChallengeMeter.Set(1f - hits / (float)Mathf.Max(1, energy));
         safeUntil = Time.time + 1.2f; // never two hits from one cluster
         CameraFraming.Shake(0.35f, 0.3f);
         if (Juice.Instance != null) Juice.Instance.Dust(Juice.Feet(Player));
-        if (hits >= hitsAllowed)
+        if (hits >= energy)
         {
-            zone.Fail();
+            zone.Restart();
             return;
         }
         Player.stumbleTimer = Player.stumbleDuration;
