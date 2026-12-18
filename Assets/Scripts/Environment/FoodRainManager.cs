@@ -403,6 +403,15 @@ public class FoodRainManager : MonoBehaviour
         if (prefab == null) return null;
 
         GameObject obj = Instantiate(prefab, poolParent);
+
+        //Hide Food in Minimap
+        int foodLayer = LayerMask.NameToLayer("Food");
+
+        if (foodLayer != -1)
+        {
+            SetLayerRecursively(obj, foodLayer);
+        }
+
         obj.name = prefab.name + "_Pool";
 
         // Clear baked-in POSITION from the prefab variant
@@ -601,6 +610,17 @@ public class FoodRainManager : MonoBehaviour
             Vector3 next = center + new Vector3(Mathf.Cos(angle) * radius, 0f, Mathf.Sin(angle) * radius);
             Gizmos.DrawLine(prev, next);
             prev = next;
+        }
+    }
+
+    //Help Hide Food in Minimap
+    private void SetLayerRecursively(GameObject obj, int layer)
+    {
+        obj.layer = layer;
+
+        foreach (Transform child in obj.transform)
+        {
+            SetLayerRecursively(child.gameObject, layer);
         }
     }
 }
